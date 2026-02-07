@@ -14,6 +14,14 @@ def inject_file(fname, **kwargs):
         os.path.islink(fname) and os.path.isfile(os.readlink(fname))
     ):
         print(fname)
+        stat_block = os.stat(fname)
+        try:
+            mx = stat_block.st_ctime
+            kwargs["date"] = mx
+        except AttributeError:
+            mx = stat_block.st_mtime
+            kwargs["date"] = mx
+
         with open(fname, "rb") as fp:
             buffer = fp.read()
 
@@ -26,7 +34,7 @@ def inject_file(fname, **kwargs):
             if kwargs["destroy"]:
                 os.unlink(fname)
 
-        return ts.create_object(txt, kwargs)
+        return ts.create_object(txt, False, kwargs)
 
     raise IOError("Not A regular file: " + fname)
 
