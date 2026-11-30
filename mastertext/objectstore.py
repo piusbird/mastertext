@@ -108,7 +108,7 @@ class TextObjectStore:
         Takes the data to be stored as a utf-8 string.
         Also accepts any values that the Hive model accepts
         and will use those in place of defaults
-        NB: Hive cannot data type constriants so be careful
+        NB: Hive cannot data type constraints so be careful
         when setting those values manually
 
         Also accepts the keyword bool orphen which will bypass reference counter checks
@@ -116,12 +116,15 @@ class TextObjectStore:
         This is useful for both fixing and causing errors. But should not be needed in
         normal operation.
 
-        Returns a dict contianing the documents hash-id, and the current
+        Returns a dict containing the documents hash-id, and the current
         value of reference counter.
 
         Will raise a type error if data to be injected is not text
         """
-        dt = datetime.now()
+        if "date" in kwargs:
+            dt = datetime.fromtimestamp(kwargs["date"])
+        else:
+            dt = datetime.now()
         if "magic_date" in kwargs and kwargs["magic_date"]:
             dt = datetime.strptime(MAGIC_DATE, "%m/%d/%y %H:%M:%S")
         newhash = sha1_id_object(data)
